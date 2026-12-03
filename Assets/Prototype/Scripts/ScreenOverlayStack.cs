@@ -1,0 +1,22 @@
+using UnityEngine;
+
+namespace Aberracion
+{
+    public sealed class ScreenOverlayStack : MonoBehaviour
+    {
+        public ChaosPresentation chaos;
+        public ChaosOutlineRegistry outlines;
+        public FocusCorridor focus;
+        public PrototypeHud hud;
+        public CheckpointTransition checkpoint;
+
+        void OnGUI()
+        {
+            if(chaos && chaos.isActiveAndEnabled) chaos.RenderOverlay();
+            if(outlines && outlines.isActiveAndEnabled) outlines.RenderOverlay();
+            if(focus && focus.isActiveAndEnabled) focus.RenderOverlay();
+            if(hud && hud.isActiveAndEnabled) hud.RenderOverlay();
+            if(checkpoint && checkpoint.isActiveAndEnabled) checkpoint.RenderOverlay();
+        }
+    }
+}

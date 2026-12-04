@@ -10,6 +10,14 @@ namespace Aberracion
         public Transform player;
         public Camera viewCamera;
         [Range(.5f,4)] public float width = 1.5f;
+        [Range(.1f, 1)] public float fullColorChaosAt = .7f;
+        [Range(0, 5)] public float colorChangeSpeed = 1;
+        public Color playerColor = Color.white;
+        public Color enemyColor = new Color(1, .3f, .25f);
+        public Color propColor = new Color(.45f, 1, .55f);
+        public Color BaseColor(OutlineCategory category) => category == OutlineCategory.Player ? playerColor :
+            category == OutlineCategory.Prop ? propColor : enemyColor;
+        public float ColorIntensity(float progress) => Mathf.Clamp01(progress / Mathf.Max(.1f, fullColorChaosAt));
         readonly List<ChaosOutline> outlines = new List<ChaosOutline>();
         Material maskMaterial;
         Material edgeMaterial;
@@ -32,7 +40,7 @@ namespace Aberracion
         public void Register(ChaosOutline outline)
         {
             if (!outlines.Contains(outline)) outlines.Add(outline);
-            outline.Initialize(chaos,player);
+            outline.Initialize(chaos,player,this);
         }
         public void PrepareMask()
         {

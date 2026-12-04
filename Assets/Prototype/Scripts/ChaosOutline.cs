@@ -10,22 +10,21 @@ namespace Aberracion
         public OutlineCategory category;
         [Min(.1f)] public float interactionRange = 3;
         [Range(.5f, 6)] public float width = 1.5f;
-        public Color playerColor = new Color(.3f,.85f,1);
-        public Color propColor = new Color(.45f,1,.55f);
-        public Color enemyColor = new Color(1,.3f,.25f);
-        public Color keyColor = new Color(1,.78f,.15f);
         [Min(.2f)] public float colorTransitionSeconds = 1.2f;
         Chaos chaos;
+        ChaosOutlineRegistry configuration;
         Transform player;
         Renderer[] sources;
         readonly List<MaskPart> parts=new List<MaskPart>();
         struct MaskPart { public Renderer source;public int submesh;public Texture texture;public float cutoff; }
         float seed;
+        float colorPhase;
         float beforeWave;
         float orderedAt = -100;
         float displayedChaos;
         float agitation;
         public Color Color { get; private set; }
+        public Color BaseColor => configuration ? configuration.BaseColor(category) : UnityEngine.Color.white;
 
         void Start()
         {
@@ -35,10 +34,11 @@ namespace Aberracion
                 if (registry) registry.Register(this);
             }
         }
-        public void Initialize(Chaos meter, Transform observer)
+        public void Initialize(Chaos meter, Transform observer, ChaosOutlineRegistry settings = null)
         {
             if (chaos) return;
             chaos = meter;
+            configuration = settings;
             player = observer;
             sources = GetComponentsInChildren<Renderer>(true);
             foreach(var source in sources)
@@ -57,13 +57,12 @@ namespace Aberracion
                         cutoff=clipped&&m.HasProperty("_Cutoff")?m.GetFloat("_Cutoff"):0});
                 }
             }
-            Color = category == OutlineCategory.Player ? playerColor : category == OutlineCategory.Prop ? propColor :
-                category == OutlineCategory.KeyEnemy ? keyColor : enemyColor;
+            Color = BaseColor;
             seed = Mathf.Abs(GetInstanceID() % 997);
             chaos.Dissipated += RestoreOrder;
             chaos.Reset += Clear;
         }
-        void Clear() { beforeWave = displayedChaos = agitation = 0; orderedAt = -100; }
+        void Clear() { beforeWave = displayedChaos = agitation = 0; orderedAt = -100; Color = BaseColor; }
         void RestoreOrder()
         {
             beforeWave = displayedChaos;
@@ -75,13 +74,13 @@ namespace Aberracion
             float desired = Mathf.Max(chaos.Progress * (1-chaos.calm.ChargeProgress),
                 beforeWave * (1-Mathf.Clamp01((Time.time-orderedAt)/.2f)));
             agitation = Mathf.MoveTowards(agitation,desired,Time.deltaTime * 1.5f);
-            float amount = displayedChaos = agitation;
-            Color color = category == OutlineCategory.Player ? playerColor :
-                category == OutlineCategory.Prop ? propColor :
-                category == OutlineCategory.KeyEnemy ? keyColor : enemyColor;
+            displayedChaos = agitation;
+            float amount = configuration ? configuration.ColorIntensity(displayedChaos) : displayedChaos;
+            Color color = BaseColor;
             UnityEngine.Color.RGBToHSV(color,out float hue,out float saturation,out float value);
-            float drift = Mathf.PerlinNoise(seed,Time.time*.16f)*2-1;
-            Color uncertain = UnityEngine.Color.HSVToRGB(Mathf.Repeat(hue+drift*.5f,1),saturation,value);
+            colorPhase += Time.deltaTime * .16f * (configuration ? configuration.colorChangeSpeed : 1);
+            float drift = Mathf.PerlinNoise(seed,colorPhase)*2-1;
+            Color uncertain = UnityEngine.Color.HSVToRGB(Mathf.Repeat(hue+drift*.5f,1),Mathf.Max(.75f,saturation),value);
             color = UnityEngine.Color.Lerp(color,uncertain,amount);
             float near = Vector3.Distance(transform.position,player.position) <= interactionRange ? 1 : 0;
             color.a = category == OutlineCategory.Prop ? Mathf.Max(near,amount*.85f) : 1;

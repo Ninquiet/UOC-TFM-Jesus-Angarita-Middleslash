@@ -309,10 +309,6 @@ MonoBehaviour:
   category: 1
   interactionRange: 3
   width: 1.5
-  playerColor: {r: 0.3, g: 0.85, b: 1, a: 1}
-  propColor: {r: 0.45, g: 1, b: 0.55, a: 1}
-  enemyColor: {r: 1, g: 0.3, b: 0.25, a: 1}
-  keyColor: {r: 1, g: 0.78, b: 0.15, a: 1}
   colorTransitionSeconds: 1.2
 --- !u!1 &2429954885576871239
 GameObject:

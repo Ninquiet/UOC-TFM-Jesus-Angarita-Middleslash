@@ -47019,6 +47019,11 @@ MonoBehaviour:
   player: {fileID: 1773809524}
   viewCamera: {fileID: 0}
   width: 1.5
+  fullColorChaosAt: 0.45700002
+  colorChangeSpeed: 1
+  playerColor: {r: 1, g: 1, b: 1, a: 1}
+  enemyColor: {r: 1, g: 0.3, b: 0.25, a: 1}
+  propColor: {r: 0.45, g: 1, b: 0.55, a: 1}
 --- !u!114 &1506636512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47040,8 +47045,8 @@ MonoBehaviour:
   restorationDuration: 1.8
   fractureDisplacementPixels: 18
   shardOpacity: 0.78
-  fracturesStartAt: 0.5
-  fisheyeStartAt: 0.4
+  fracturesStartAt: 0.132
+  fisheyeStartAt: 0.286
   maximumLensDistortion: 0.48
   fractureDepthPixels: 3.5
   fractureReflection: 0.45
@@ -47063,7 +47068,7 @@ MonoBehaviour:
   focus: {fileID: 1773809523}
   focusHitsRequired: 3
   focusedGrowthMultiplier: 0.5
-  growthPerSecond: 0.025
+  growthPerSecond: 0.032467533
 --- !u!114 &1506636514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70796,10 +70801,6 @@ MonoBehaviour:
   category: 0
   interactionRange: 3
   width: 2
-  playerColor: {r: 0.3, g: 0.85, b: 1, a: 1}
-  propColor: {r: 0.45, g: 1, b: 0.55, a: 1}
-  enemyColor: {r: 1, g: 0.3, b: 0.25, a: 1}
-  keyColor: {r: 1, g: 0.78, b: 0.15, a: 1}
   colorTransitionSeconds: 1.2
 --- !u!114 &8156400000000000000
 MonoBehaviour:

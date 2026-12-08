@@ -3,4 +3,4 @@
 - Pulsa **Q** para enfundar el arma.
 - Pulsa **Espacio** para saltar; mantenlo para ganar altura. Al correr, saltas más alto y más lejos.
 
-[Ver vídeo de gameplay en Google Drive](https://drive.google.com/file/d/1x9o_29lcH_q41mh6SKLad263orV-RSKB/view?usp=sharing) · [Descargar vídeo del repositorio](Media/TFM%20gameplay.mp4)
+[Ver vídeo de gameplay en Google Drive](https://drive.google.com/file/d/1x9o_29lcH_q41mh6SKLad263orV-RSKB/view?usp=sharing)

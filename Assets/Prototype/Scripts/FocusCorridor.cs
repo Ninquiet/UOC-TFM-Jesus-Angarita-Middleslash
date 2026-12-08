@@ -28,6 +28,8 @@ namespace Aberracion
         int meshHeight;
         float displayedClosure;
         Vector3 displayedTarget;
+        DamageableActor displayedActor;
+        Collider targetBody;
 
         void Awake()
         {
@@ -52,10 +54,16 @@ namespace Aberracion
             float duration = Mathf.Max(.01f, targetBlendDuration);
             if (target)
             {
+                if(displayedActor!=target)
+                {
+                    displayedActor=target;
+                    targetBody=target.GetComponent<Collider>();
+                }
+                Vector3 targetCenter=targetBody?targetBody.bounds.center:target.transform.position+Vector3.up;
                 float blend = 1 - Mathf.Exp(-4 * deltaTime / duration);
                 displayedTarget = displayedClosure > 0
-                    ? Vector3.Lerp(displayedTarget, target.transform.position, blend)
-                    : target.transform.position;
+                    ? Vector3.Lerp(displayedTarget, targetCenter, blend)
+                    : targetCenter;
             }
 
             displayedClosure = Mathf.MoveTowards(displayedClosure, desiredClosure, deltaTime / duration);
@@ -63,19 +71,33 @@ namespace Aberracion
 
         void OnDisable() => displayedClosure = 0;
 
-        void OnGUI()
+        public void RenderOverlay()
         {
             if (Event.current.type != EventType.Repaint || !Visible || displayedClosure <= 0)
                 return;
 
-            Vector3 player = viewCamera.WorldToScreenPoint(focus.transform.position + Vector3.up);
-            Vector3 target = viewCamera.WorldToScreenPoint(displayedTarget);
+            Vector3 player = ProjectToDisplay(focus.transform.position + Vector3.up);
+            Vector3 target = ProjectToDisplay(displayedTarget);
             if (player.z <= 0 || target.z <= 0)
                 return;
 
             Vector2 playerPoint = new Vector2(player.x, player.y);
             Vector2 targetPoint = new Vector2(target.x, target.y);
             DrawCorridor(playerPoint, targetPoint, displayedClosure);
+        }
+        Vector3 ProjectToDisplay(Vector3 world)
+        {
+            Vector3 point=viewCamera.WorldToScreenPoint(world);
+            Vector4 lens=Shader.GetGlobalVector("_ChaosLens");
+            if(lens.w<=.0001f)return point;
+            Vector2 offset=new Vector2(point.x/Screen.width-.5f,point.y/Screen.height-.5f);
+            float radius=offset.magnitude;
+            if(radius<.0001f)return point;
+            float distortedRadius=Mathf.Atan(radius*lens.y)/Mathf.Max(.0001f,lens.x);
+            offset*=distortedRadius/radius;
+            point.x=(offset.x+.5f)*Screen.width;
+            point.y=(offset.y+.5f)*Screen.height;
+            return point;
         }
 
         void DrawCorridor(Vector2 player, Vector2 target, float closure)

@@ -15,6 +15,7 @@ namespace Aberracion
         InputAction moveAction;
         InputAction attackAction;
         InputAction sheatheAction;
+        InputAction jumpAction;
         CharacterActionStateMachine actions;
 
         void Awake()
@@ -24,6 +25,7 @@ namespace Aberracion
             moveAction = ownedControls.FindAction("Player/Move", true);
             attackAction = ownedControls.FindAction("Player/Attack", true);
             sheatheAction = ownedControls.FindAction("Player/Sheathe", true);
+            jumpAction = ownedControls.FindAction("Player/Jump", true);
         }
 
         void OnEnable() => moveAction.actionMap.Enable();
@@ -39,21 +41,11 @@ namespace Aberracion
             Vector3 right = Vector3.ProjectOnPlane(viewCamera.transform.right, Vector3.up).normalized;
             Vector3 forward = Vector3.Cross(right, Vector3.up);
             Vector3 direction = right * input.x + forward * input.y;
-            var command = new CharacterActionInput(direction, ReadAim(),
-                attackAction.WasPressedThisFrame(), sheatheAction.WasPressedThisFrame());
+            var command = new CharacterActionInput(direction, transform.forward,
+                attackAction.WasPressedThisFrame(), sheatheAction.WasPressedThisFrame(),
+                jumpAction.WasPressedThisFrame(), jumpAction.IsPressed());
             actions.Tick(command, Time.deltaTime);
         }
 
-        Vector3 ReadAim()
-        {
-            if (Mouse.current != null)
-            {
-                Ray ray = viewCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-                if (new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance))
-                    return ray.GetPoint(distance) - transform.position;
-            }
-
-            return transform.forward;
-        }
     }
 }

@@ -6,10 +6,17 @@ namespace Aberracion
     {
         readonly CapsuleCollider capsule;
         readonly RaycastHit[] obstacles = new RaycastHit[24];
+        readonly CollapsingArena arena;
+        readonly EnemyGroundAwareness awareness;
 
-        public CapsuleTravel(CapsuleCollider capsule) => this.capsule = capsule;
+        public CapsuleTravel(CapsuleCollider capsule)
+        {
+            this.capsule = capsule;
+            arena = Object.FindFirstObjectByType<CollapsingArena>();
+            awareness = capsule.GetComponentInChildren<EnemyGroundAwareness>(true);
+        }
 
-        public float Limit(Vector3 origin, Vector3 direction, float distance)
+        public float Limit(Vector3 origin, Vector3 direction, float distance,float travelTime=0)
         {
             Transform body = capsule.transform;
             Vector3 scale = body.lossyScale;
@@ -20,6 +27,22 @@ namespace Aberracion
                 radius * .97f, direction, obstacles, distance + .02f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
 
             float allowed = distance;
+            if (arena)
+            {
+                const float sampleStep = .15f;
+                for (float step = 0; step < distance; step += sampleStep)
+                {
+                    float next = Mathf.Min(distance, step + sampleStep);
+                    Vector3 position=origin+direction*next;
+                    float arrival=distance>0?travelTime*next/distance:0;
+                    if (!arena.Supports(position, radius * .8f) ||
+                        (awareness && !awareness.AllowsStep(origin+direction*step,position,arrival)))
+                    {
+                        allowed = step;
+                        break;
+                    }
+                }
+            }
             for (int i = 0; i < count; i++)
             {
                 var obstacle = obstacles[i].collider;

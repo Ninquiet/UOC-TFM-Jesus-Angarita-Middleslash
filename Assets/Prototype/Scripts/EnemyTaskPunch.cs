@@ -10,9 +10,13 @@ namespace Aberracion
         public EnemyFistVolume rightFist;
         [Min(0)] public float damage = 18f;
         [Min(0)] public float turnSpeed = 240f;
+        [Min(0)] public float turnPauseDuration = .2f;
+        public bool IsFacingTarget => HasAttackableTarget && Vector3.Angle(transform.forward, TargetOffset()) <= 5f;
         [Range(.05f, .95f)] public float impactFraction = .47f;
 
         readonly Collider[] contacts = new Collider[32];
+        EnemyHitReaction reaction;
+        void Awake() => reaction = GetComponentInChildren<EnemyHitReaction>(true);
 
         public bool HasAttackableTarget
         {
@@ -44,6 +48,7 @@ namespace Aberracion
 
         public void ResolveImpact(int punchIndex)
         {
+            if (reaction && reaction.IsStaggered) return;
             if (!HasAttackableTarget)
                 return;
 
@@ -61,7 +66,7 @@ namespace Aberracion
 
                 var vitals = target.GetComponent<PlayerCombatVitals>();
                 if (vitals)
-                    vitals.ReceivePunch(damage, transform.position);
+                    vitals.ReceivePunch(damage, transform.position, GetComponent<Collider>());
                 else
                     target.ApplyDamage(damage);
                 return;

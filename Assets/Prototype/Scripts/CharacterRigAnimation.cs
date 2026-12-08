@@ -7,7 +7,6 @@ namespace Aberracion
 {
     public sealed class CharacterRigAnimation : MonoBehaviour
     {
-        // CutRecovery and SweepRecovery share their first fifth with the combo link.
         const float ComboBranchProgress = .2f;
 
         [Serializable]
@@ -48,17 +47,26 @@ namespace Aberracion
         float blend;
         Renderer[] blinkRenderers;
         bool[] originalVisibility;
+        GuardLocomotion guard;
+        float guardBlend;
+        PlayerJumpAnimation jumpAnimation;
+        PlayerFallAnimation fallAnimation;
 
         void OnEnable()
         {
             LoadMissingClips();
-            blinkRenderers = GetComponentsInChildren<Renderer>();
+            jumpAnimation = GetComponentInChildren<PlayerJumpAnimation>(true);
+            fallAnimation = GetComponentInChildren<PlayerFallAnimation>(true);
+            blinkRenderers = motor.GetComponentsInChildren<Renderer>();
             originalVisibility = Array.ConvertAll(blinkRenderers, renderer => renderer.forceRenderingOff);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("Character rig");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            mixer = AnimationMixerPlayable.Create(graph, 2);
+            mixer = AnimationMixerPlayable.Create(graph, 3);
+            guard = GetComponentInChildren<GuardLocomotion>(true);
+            guardBlend = 0;
+            if (guard) graph.Connect(guard.Create(graph, offensiveWalk), 0, mixer, 2);
             var output = AnimationPlayableOutput.Create(graph, "Character pose", animator);
             output.SetSourcePlayable(mixer);
             graph.Play();
@@ -110,15 +118,26 @@ namespace Aberracion
                 timeInClip = ActionClipProgress() * clip.length;
 
             inputs[activeSlot].SetTime(timeInClip);
-            blend = Mathf.MoveTowards(blend, 1, Time.deltaTime / transitionDuration);
-            mixer.SetInputWeight(activeSlot, blend);
-            mixer.SetInputWeight(1 - activeSlot, 1 - blend);
+            bool guarding = guard && guard.IsActive;
+            guardBlend = actions.Phase == CharacterActionPhase.Strike ? 0 :
+                Mathf.MoveTowards(guardBlend, guarding ? 1 : 0, Time.deltaTime / transitionDuration);
+            if (guard && (guarding || guardBlend > 0)) guard.Evaluate(Time.deltaTime);
+            blend = actions.Phase == CharacterActionPhase.Strike
+                ? 1f : Mathf.MoveTowards(blend, 1, Time.deltaTime / transitionDuration);
+            mixer.SetInputWeight(activeSlot, blend * (1 - guardBlend));
+            mixer.SetInputWeight(1 - activeSlot, (1 - blend) * (1 - guardBlend));
+            mixer.SetInputWeight(2, guardBlend);
             graph.Evaluate(0);
         }
 
         float ActionClipProgress()
         {
+            if ((actions.Phase == CharacterActionPhase.Falling || actions.Phase == CharacterActionPhase.Dying) && fallAnimation)
+                return fallAnimation.Progress;
+            if (actions.Phase == CharacterActionPhase.Jumping && jumpAnimation) return jumpAnimation.Progress;
             float progress = actions.PhaseProgress;
+            if (actions.Phase == CharacterActionPhase.Strike)
+                return AttackMotion.Progress(progress);
             if (actions.LinkDelay <= 0)
                 return progress;
 
@@ -127,6 +146,12 @@ namespace Aberracion
             if (actions.Phase == CharacterActionPhase.Recovery)
                 return Mathf.Lerp(ComboBranchProgress, 1, progress);
             return progress;
+        }
+
+        internal void SampleStrikePose(float progress)
+        {
+            AnimationClip clip = attacks[actions.MoveIndex].strike;
+            clip.SampleAnimation(animator.gameObject, Mathf.Clamp01(progress) * clip.length);
         }
 
         void SetBlink(bool hidden)
@@ -142,6 +167,10 @@ namespace Aberracion
         AnimationClip SelectClip(float speed)
         {
             var phase = actions.Phase;
+            if ((phase == CharacterActionPhase.Jumping || phase == CharacterActionPhase.Landing) && jumpAnimation)
+                return jumpAnimation.SelectClip();
+            if (phase == CharacterActionPhase.Falling || phase == CharacterActionPhase.Dying)
+                return fallAnimation ? fallAnimation.Clip : defensiveIdle;
             if (phase == CharacterActionPhase.Sheathed)
                 return speed > .12f ? (defensiveRun ? defensiveRun : defensiveWalk) : defensiveIdle;
             if (phase == CharacterActionPhase.Drawn)

@@ -13,7 +13,7 @@ namespace Aberracion.Editor
 
         public static void Attach(GameObject hero)
         {
-            if (hero.GetComponent<CharacterRigAnimation>())
+            if (hero.GetComponentInChildren<CharacterRigAnimation>())
                 return;
 
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
@@ -61,7 +61,7 @@ namespace Aberracion.Editor
             animator.applyRootMotion = false;
             PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
 
-            var animation = Undo.AddComponent<CharacterRigAnimation>(hero);
+            var animation = Undo.AddComponent<CharacterRigAnimation>(visual);
             animation.actions = hero.GetComponent<CharacterActionStateMachine>();
             animation.motor = hero.GetComponent<CharacterMotor>();
             animation.animator = animator;
@@ -83,8 +83,8 @@ namespace Aberracion.Editor
                 recovery = Clip(prefix + "Recovery")
             };
 
-            var originalSword = hero.GetComponent<SwordSwingVisual>();
-            var attachment = Undo.AddComponent<RigSwordAttachment>(hero);
+            var originalSword = hero.GetComponentInChildren<SwordSwingVisual>();
+            var attachment = Undo.AddComponent<RigSwordAttachment>(originalSword.gameObject);
             attachment.weapon = originalSword.pivot;
             attachment.grip = grip;
             attachment.bladeDirection = tip;
@@ -120,8 +120,8 @@ namespace Aberracion.Editor
 
         public static void RefitInstalledVisual(GameObject hero)
         {
-            var animation = hero.GetComponent<CharacterRigAnimation>();
-            var sword = hero.GetComponent<RigSwordAttachment>();
+            var animation = hero.GetComponentInChildren<CharacterRigAnimation>();
+            var sword = hero.GetComponentInChildren<RigSwordAttachment>();
             Transform visual = animation.animator.transform.parent;
             Undo.RecordObjects(new UnityEngine.Object[] { visual, sword.weapon }, "Fit MiddleSlash to gameplay scale");
             Pose stowedSword = AlignVisual(visual, AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath), animation.defensiveIdle);

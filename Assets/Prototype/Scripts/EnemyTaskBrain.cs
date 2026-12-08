@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace Aberracion
 {
-    public enum EnemyTaskPhase { Idle, Windup, Punching, Exhausted, Staggered, Recovering, Defeated, Jumping, Patrolling }
+    public enum EnemyTaskPhase { Idle, Windup, Punching, Exhausted, Staggered, Recovering, Defeated, Jumping, Patrolling, Turning, AttackPause }
 
     [RequireComponent(typeof(CapsuleCollider))]
-    public sealed class EnemyTaskBrain : MonoBehaviour
+    [DefaultExecutionOrder(10)]
+    public sealed class EnemyTaskBrain : MonoBehaviour, IEnemyActivity
     {
         public DamageableActor actor;
         public EnemyTaskPunch punch;
@@ -21,12 +22,15 @@ namespace Aberracion
         [Min(.01f)] public float windupDuration = .45f;
         [Min(.01f)] public float punchDuration = .56f;
         [Min(.01f)] public float exhaustedDuration = 4.25f;
-        [Min(.01f)] public float recoveryAfterHit = 3f;
+        [HideInInspector] public float recoveryAfterHit = 3f;
         [Min(.01f)] public float recoveryDuration = .58f;
 
         public EnemyTaskPhase Phase { get; private set; }
+        public bool IsAirborne => Phase == EnemyTaskPhase.Jumping;
+        public void SetSimulationEnabled(bool active) => enabled = active;
         public int PunchIndex { get; private set; }
         public float Elapsed { get; private set; }
+        public float SimulationDelta => Time.deltaTime * (playerActions ? playerActions.EncounterTimeScale : 1f);
 
         [Range(0, .45f)] public float punchAimFraction = .30f;
 
@@ -35,36 +39,56 @@ namespace Aberracion
         EnemyPatrolRoute patrol;
         float jumpCooldown;
         bool patrolJump;
+        CharacterActionStateMachine playerActions;
+        EnemyHitReaction hitReaction;
+        EnemyGroundAwareness ground;
 
         float PunchRange => Mathf.Min(punchStartRange, activationRange);
 
         void Awake()
         {
             jump = new EnemyTaskJump(GetComponent<CapsuleCollider>());
-            patrol = new EnemyPatrolRoute(transform.position);
+            hitReaction = GetComponentInChildren<EnemyHitReaction>(true);
+            ground=GetComponentInChildren<EnemyGroundAwareness>(true);
+            patrol = new EnemyPatrolRoute(transform.position,ground);
             jumpCooldown = jumpInterval;
+            if (punch.target)
+                playerActions = punch.target.GetComponent<CharacterActionStateMachine>();
         }
 
         void OnEnable()
         {
+            if(actor.IsAlive) ResetBurst();
+            if (hitReaction) hitReaction.StaggerStarted += OnStagger;
             actor.Damaged += OnHit;
             actor.Restored += ResetBurst;
         }
 
         void OnDisable()
         {
+            if (hitReaction) hitReaction.StaggerStarted -= OnStagger;
             actor.Damaged -= OnHit;
             actor.Restored -= ResetBurst;
             if (Phase == EnemyTaskPhase.Jumping)
                 ResetBurst();
         }
 
-        void Update() => Tick(Time.deltaTime);
+        void Update() => Tick(SimulationDelta);
 
         public void Tick(float deltaTime)
         {
+            if (actor.IsAlive && hitReaction && hitReaction.IsStaggered && Phase != EnemyTaskPhase.Staggered)
+                Enter(EnemyTaskPhase.Staggered);
             Elapsed += deltaTime;
             jumpCooldown = Mathf.Max(0, jumpCooldown - deltaTime);
+            bool canEscape=Phase==EnemyTaskPhase.Idle || Phase==EnemyTaskPhase.Patrolling ||
+                Phase==EnemyTaskPhase.Turning || Phase==EnemyTaskPhase.AttackPause;
+            float reserve=punch.TargetInRange(PunchRange)?windupDuration+punchDuration*punchesPerBurst+exhaustedDuration+recoveryDuration:0;
+            if(canEscape && ground && ground.TryEscape(transform.position,jumpDistance,jumpDuration,out var escape,reserve))
+            {
+                StartJump(escape,true);
+                return;
+            }
             switch (Phase)
             {
                 case EnemyTaskPhase.Idle:
@@ -74,13 +98,27 @@ namespace Aberracion
                 case EnemyTaskPhase.Jumping:
                     AdvanceJump(deltaTime);
                     break;
+                case EnemyTaskPhase.Turning:
+                    if (!punch.TargetInRange(activationRange))
+                        Enter(EnemyTaskPhase.Idle);
+                    else
+                    {
+                        punch.TurnTowardTarget(deltaTime);
+                        if (punch.IsFacingTarget) Enter(EnemyTaskPhase.AttackPause);
+                    }
+                    break;
+                case EnemyTaskPhase.AttackPause:
+                    if (!punch.TargetInRange(activationRange))
+                        Enter(EnemyTaskPhase.Idle);
+                    else if (Elapsed >= punch.turnPauseDuration)
+                        Enter(EnemyTaskPhase.Windup);
+                    break;
                 case EnemyTaskPhase.Windup:
                     if (!punch.TargetInRange(activationRange))
                     {
                         Enter(EnemyTaskPhase.Idle);
                         break;
                     }
-                    punch.TurnTowardTarget(deltaTime);
                     if (Elapsed >= windupDuration)
                         StartPunch();
                     break;
@@ -92,8 +130,8 @@ namespace Aberracion
                         Enter(EnemyTaskPhase.Recovering);
                     break;
                 case EnemyTaskPhase.Staggered:
-                    if (Elapsed >= recoveryAfterHit)
-                        Enter(EnemyTaskPhase.Recovering);
+                    if (hitReaction ? !hitReaction.IsStaggered : Elapsed >= recoveryAfterHit)
+                        Enter(hitReaction ? EnemyTaskPhase.Idle : EnemyTaskPhase.Recovering);
                     break;
                 case EnemyTaskPhase.Recovering:
                     if (Elapsed >= recoveryDuration)
@@ -108,7 +146,7 @@ namespace Aberracion
             {
                 patrol.Clear();
                 PunchIndex = 0;
-                Enter(EnemyTaskPhase.Windup);
+                Enter(EnemyTaskPhase.Turning);
                 return;
             }
 
@@ -162,7 +200,7 @@ namespace Aberracion
                 patrol.Clear();
                 return;
             }
-            jump.Begin(displacement);
+            jump.Begin(displacement,jumpDuration);
             patrolJump = isPatrolJump;
             jumpCooldown = jumpInterval;
             Enter(EnemyTaskPhase.Jumping);
@@ -187,12 +225,21 @@ namespace Aberracion
             Enter(EnemyTaskPhase.Punching);
         }
 
-        void OnHit(float damage) => Enter(actor.IsAlive ? EnemyTaskPhase.Staggered : EnemyTaskPhase.Defeated);
+        void OnStagger() => Enter(EnemyTaskPhase.Staggered);
+
+        void OnHit(float damage)
+        {
+            if (!actor.IsAlive) Enter(EnemyTaskPhase.Defeated);
+            else if (!hitReaction) OnStagger();
+        }
 
         void ResetBurst()
         {
             PunchIndex = 0;
+            impactResolved=false;
+            patrolJump=false;
             patrol.Clear();
+            if(ground) ground.ResetPlan();
             jumpCooldown = jumpInterval;
             Enter(EnemyTaskPhase.Idle);
         }

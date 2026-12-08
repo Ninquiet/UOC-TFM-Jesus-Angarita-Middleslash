@@ -4,18 +4,17 @@ namespace Aberracion.Editor
 {
     public static class PrototypeSceneWiring
     {
-        public static void Connect(PrototypePlayer player, SessionShortcuts shortcuts, Transform swordPivot)
+        public static void Connect(PrototypePlayer player, SessionShortcuts shortcuts, Transform swordPivot, MeleeAttack attack)
         {
             FocusState focus = shortcuts.focus;
             var actions = GetOrAdd<CharacterActionStateMachine>(player.gameObject);
-            var attack = player.GetComponent<MeleeAttack>();
             attack.targetTeam = CombatTeam.Enemy;
 
-            var swing = GetOrAdd<SwordSwingVisual>(player.gameObject);
+            var swing = GetOrAdd<SwordSwingVisual>(swordPivot.gameObject);
             swing.actions = actions;
             swing.pivot = swordPivot;
 
-            var focusAttack = GetOrAdd<FocusAttackLink>(player.gameObject);
+            var focusAttack = GetOrAdd<FocusAttackLink>(focus.gameObject);
             focusAttack.attack = attack;
             focusAttack.focus = focus;
             shortcuts.telemetry.attack = attack;
@@ -36,10 +35,13 @@ namespace Aberracion.Editor
             foreach (var enemy in shortcuts.enemies)
             {
                 enemy.team = CombatTeam.Enemy;
+                if (enemy.TryGetComponent(out StoneRunner runner))
+                    runner.player = actions;
                 var hitVisual = GetOrAdd<TargetHitVisual>(enemy.gameObject);
                 hitVisual.actor = enemy;
-                hitVisual.body = enemy.GetComponent<Renderer>();
+                hitVisual.body = enemy.GetComponentInChildren<Renderer>();
                 hitVisual.focus = focus;
+                hitVisual.pulseScale = !runner;
 
                 var numbers = GetOrAdd<FloatingDamageNumbers>(enemy.gameObject);
                 numbers.actor = enemy;

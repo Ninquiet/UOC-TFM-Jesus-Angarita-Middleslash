@@ -34,16 +34,28 @@ namespace Aberracion
             mixer = AnimationMixerPlayable.Create(graph, 2);
             AnimationPlayableOutput.Create(graph, "Enemy Task", animator).SetSourcePlayable(mixer);
             graph.Play();
+            brain.actor.Restored+=ResetPose;
         }
 
         void OnDisable()
         {
+            brain.actor.Restored-=ResetPose;
             if (graph.IsValid())
                 graph.Destroy();
 
             inputs[0] = default;
             inputs[1] = default;
             activeClip = null;
+        }
+        void ResetPose()
+        {
+            if(!graph.IsValid() || !idle) return;
+            if(activeClip!=idle) ChangeClip(idle);
+            inputs[activeSlot].SetTime(0);
+            mixer.SetInputWeight(activeSlot,1);
+            mixer.SetInputWeight(1-activeSlot,0);
+            blend=1;
+            graph.Evaluate(0);
         }
 
         void LateUpdate()
@@ -53,7 +65,7 @@ namespace Aberracion
                 ChangeClip(clip);
 
             inputs[activeSlot].SetTime(ClipTime(clip));
-            blend = Mathf.MoveTowards(blend, 1, Time.deltaTime / .08f);
+            blend = Mathf.MoveTowards(blend, 1, brain.SimulationDelta / .08f);
             mixer.SetInputWeight(activeSlot, blend);
             mixer.SetInputWeight(1 - activeSlot, 1 - blend);
             graph.Evaluate(0);
@@ -95,7 +107,9 @@ namespace Aberracion
 
         float ClipTime(AnimationClip clip)
         {
-            if (brain.Phase == EnemyTaskPhase.Idle || brain.Phase == EnemyTaskPhase.Patrolling)
+            if (brain.Phase == EnemyTaskPhase.AttackPause) return 0;
+            if (brain.Phase == EnemyTaskPhase.Idle || brain.Phase == EnemyTaskPhase.Patrolling ||
+                brain.Phase == EnemyTaskPhase.Turning)
                 return Mathf.Repeat(brain.Elapsed, clip.length);
 
             float duration = brain.Phase switch

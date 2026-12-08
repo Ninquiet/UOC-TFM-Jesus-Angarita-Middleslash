@@ -17,16 +17,15 @@ namespace Aberracion
             travel = new CapsuleTravel(capsule);
         }
 
-        public void Begin(Vector3 displacement)
+        public void Begin(Vector3 displacement,float duration=.72f)
         {
-            offset = displacement;
+            offset = displacement.normalized * travel.Limit(body.position, displacement.normalized, displacement.magnitude,duration);
             groundY = body.position.y;
             WasBlocked = false;
         }
 
         public void Advance(float previousTime, float currentTime, float height)
         {
-            // Match the anticipation and landing keys in TaskJump.
             float before = Mathf.InverseLerp(.2f, .8f, previousTime);
             float progress = Mathf.InverseLerp(.2f, .8f, currentTime);
             Vector3 ground = body.position;
@@ -43,6 +42,8 @@ namespace Aberracion
 
         public void TurnTowardHeading(float degrees)
         {
+            if (offset.sqrMagnitude < .001f)
+                return;
             Quaternion heading = Quaternion.LookRotation(offset, Vector3.up);
             body.rotation = Quaternion.RotateTowards(body.rotation, heading, degrees);
         }

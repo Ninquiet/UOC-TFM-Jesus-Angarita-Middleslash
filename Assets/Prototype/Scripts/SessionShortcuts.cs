@@ -11,6 +11,8 @@ namespace Aberracion
         public SessionTelemetry telemetry;
         public FocusCorridor corridor;
         public CombatAudio combatAudio;
+        public CollapsingArena arena;
+        public StageProgression progression;
 
         void Update()
         {
@@ -20,6 +22,13 @@ namespace Aberracion
 
             if (keyboard.rKey.wasPressedThisFrame)
             {
+                if (progression)
+                {
+                    if (!progression.IsTransitioning) progression.RestoreCheckpoint();
+                    return;
+                }
+                if (arena)
+                    arena.Restore();
                 focus.ResetState();
                 if (playerHealth)
                     playerHealth.RestoreHealth();

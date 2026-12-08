@@ -8,6 +8,10 @@ namespace Aberracion
         public CharacterActionStateMachine actions;
         public bool IsInvulnerable => actions.IsInvulnerable;
         public float HitPulse { get; private set; }
+        public Collider LastAttacker { get; private set; }
+        FocusState focus;
+
+        void Awake() => focus = GetComponentInChildren<FocusState>();
 
         void OnEnable()
         {
@@ -23,12 +27,15 @@ namespace Aberracion
 
         void Update() => HitPulse = Mathf.MoveTowards(HitPulse, 0, Time.deltaTime * 3);
 
-        public void ReceivePunch(float damage, Vector3 source)
+        public void ReceivePunch(float damage, Vector3 source, Collider attacker = null)
         {
-            if (IsInvulnerable || actor.ApplyDamage(damage) <= 0)
+            if (IsInvulnerable || !actor.IsAlive)
                 return;
 
-            actions.KnockDownFrom(source, actor.IsAlive);
+            HitPulse = 1;
+            LastAttacker = attacker;
+            if (focus) focus.ResetState();
+            actions.KnockDownFrom(source, true);
         }
 
         void OnHit(float damage) => HitPulse = 1;
@@ -36,6 +43,7 @@ namespace Aberracion
         void OnRestored()
         {
             HitPulse = 0;
+            LastAttacker = null;
             actions.ResetKnockdown();
         }
     }

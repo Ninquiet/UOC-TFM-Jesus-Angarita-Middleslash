@@ -10,7 +10,11 @@ namespace Aberracion
         Sheathing,
         Knockdown,
         GetUp,
-        AttackLink
+        AttackLink,
+        Falling,
+        Jumping,
+        Landing,
+        Dying
     }
 
     internal abstract class CharacterActionState

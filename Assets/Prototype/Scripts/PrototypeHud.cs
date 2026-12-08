@@ -6,7 +6,7 @@ namespace Aberracion
     {
         public FocusState focus;
 
-        void OnGUI()
+        public void RenderOverlay()
         {
             if (!focus.IsHyper)
                 return;

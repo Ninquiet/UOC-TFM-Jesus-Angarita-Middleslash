@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Aberracion
 {
+    [DisallowMultipleComponent]
     public sealed class MeleeAttack : MonoBehaviour
     {
         public CombatTeam targetTeam = CombatTeam.Enemy;
@@ -22,9 +23,58 @@ namespace Aberracion
         readonly List<DamageableActor> targets = new List<DamageableActor>(32);
 
         readonly List<DamageableActor> blockedTargets = new List<DamageableActor>(8);
+        readonly HashSet<DamageableActor> struck = new HashSet<DamageableActor>();
+        readonly List<Collider> sweptContacts = new List<Collider>();
+        SwordHitSweep sweep;
+        bool focusHitReported;
 
-        internal void NotifyStarted() => Started?.Invoke();
+        internal bool HasAnimatedBlade
+        {
+            get
+            {
+                sweep ??= new SwordHitSweep(GetComponentInParent<CharacterActionStateMachine>());
+                return sweep.IsAvailable;
+            }
+        }
+
+        internal void NotifyStarted()
+        {
+            struck.Clear();
+            focusHitReported = false;
+            Started?.Invoke();
+        }
         internal void NotifyFinished() => Finished?.Invoke();
+
+        internal void ResolveBladeSweep(float from, float to, Vector3 startingPosition, float damageScale)
+        {
+            sweep.Collect(from, to, startingPosition, sweptContacts);
+            targets.Clear();
+            foreach (var contact in sweptContacts)
+            {
+                var target = contact.GetComponentInParent<DamageableActor>();
+                if (!target || !CanTarget(target) || !target.IsAlive || struck.Contains(target) ||
+                    !target.CanBeHitFrom(transform.position) || targets.Contains(target))
+                    continue;
+                targets.Add(target);
+            }
+
+            DamageableActor primary = SelectPrimaryTarget(true);
+            if (primary)
+                ApplySweptHit(primary, damageScale);
+            foreach (var target in targets)
+                if (target != primary)
+                    ApplySweptHit(target, damageScale);
+        }
+
+        void ApplySweptHit(DamageableActor target, float damageScale)
+        {
+            struck.Add(target);
+            if (ApplyHit(target, damageScale) > 0 && !focusHitReported && target.team != CombatTeam.Prop)
+            {
+                focusHitReported = true;
+                PrimaryHit?.Invoke(target);
+            }
+        }
 
         public DamageableActor ResolveImpact(float damageScale = 1f, float? attackArc = null, bool hitMultiple = false, bool reportBlocked = true)
         {
@@ -53,7 +103,7 @@ namespace Aberracion
                 }
             }
 
-            if (primaryDamage > 0)
+            if (primaryDamage > 0 && primary.team != CombatTeam.Prop)
                 PrimaryHit?.Invoke(primary);
 
             return primary;
@@ -70,7 +120,7 @@ namespace Aberracion
             {
                 var collider = nearbyColliders[i];
                 var actor = collider.GetComponentInParent<DamageableActor>();
-                if (!actor || actor.transform == transform || actor.team != targetTeam || !actor.IsAlive)
+                if (!actor || actor.transform == transform || !CanTarget(actor) || !actor.IsAlive)
                     continue;
 
                 Vector3 offset = collider.bounds.center - origin;
@@ -96,8 +146,10 @@ namespace Aberracion
             DamageableActor closestFront = null;
             float closestDistance = float.PositiveInfinity;
             float closestFrontDistance = float.PositiveInfinity;
+            bool hasCombatTarget=targets.Exists(candidate=>candidate.team!=CombatTeam.Prop);
             foreach (var target in targets)
             {
+                if(target.team==CombatTeam.Prop && hasCombatTarget) continue;
                 float distance = OffsetTo(target).sqrMagnitude;
                 if (distance < closestDistance)
                 {
@@ -117,7 +169,7 @@ namespace Aberracion
 
         float ApplyHit(DamageableActor target, float damageScale)
         {
-            float multiplier = DamageMultiplier?.Invoke(target) ?? 1f;
+            float multiplier = target.team==CombatTeam.Prop?1f:DamageMultiplier?.Invoke(target) ?? 1f;
             float damage = target.ApplyDamage(baseDamage * damageScale * multiplier);
             if (damage > 0)
             {
@@ -128,6 +180,8 @@ namespace Aberracion
         }
 
         float AngleTo(DamageableActor target) => Vector3.Angle(transform.forward, OffsetTo(target));
+        bool CanTarget(DamageableActor actor) => actor.team==targetTeam ||
+            (targetTeam==CombatTeam.Enemy && actor.team==CombatTeam.Prop);
 
         Vector3 OffsetTo(DamageableActor target)
         {

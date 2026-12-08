@@ -10,14 +10,18 @@ namespace Aberracion
 
         CapsuleTravel travel;
         DamageableActor actor;
+        EnemyTaskBrain brain;
         Vector3 startingPosition;
         Vector3 direction;
         float remaining;
+        EnemyHitReaction hitReaction;
 
         void Awake()
         {
             travel = new CapsuleTravel(GetComponent<CapsuleCollider>());
             actor = GetComponent<DamageableActor>();
+            brain = GetComponent<EnemyTaskBrain>();
+            hitReaction = GetComponentInChildren<EnemyHitReaction>(true);
             startingPosition = transform.localPosition;
         }
 
@@ -32,6 +36,8 @@ namespace Aberracion
 
         public void PushFrom(Vector3 source)
         {
+            if (hitReaction && hitReaction.IsResistant)
+                return;
             Vector3 offset = transform.position - source;
             offset.y = 0;
             if (offset.sqrMagnitude < .001f)
@@ -46,7 +52,8 @@ namespace Aberracion
             if (remaining <= 0)
                 return;
 
-            float step = Mathf.Min(remaining, distance * Time.deltaTime / Mathf.Max(.01f, duration));
+            float deltaTime = brain ? brain.SimulationDelta : Time.deltaTime;
+            float step = Mathf.Min(remaining, distance * deltaTime / Mathf.Max(.01f, duration));
             float allowed = travel.Limit(transform.position, direction, step);
 
             transform.position += direction * allowed;

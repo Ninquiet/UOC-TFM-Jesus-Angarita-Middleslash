@@ -3,7 +3,6 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 namespace Aberracion {
-// Opt-in integration check for the actual Windows player; no effect in ordinary play.
 public sealed class PrototypeSmokeTest : MonoBehaviour {
     IEnumerator Start() {
         if (Array.IndexOf(Environment.GetCommandLineArgs(),"-prototypeSmokeTest") < 0) yield break;
@@ -13,13 +12,15 @@ public sealed class PrototypeSmokeTest : MonoBehaviour {
         yield return null;
         var actor=FindFirstObjectByType<PrototypePlayer>();
         actor.AcceptInput=false;
-        var target=FindEnemies()[0];
+        var target=FindPunchingEnemies()[0];
         actor.transform.position=target.transform.position+Vector3.back*2; actor.transform.rotation=Quaternion.identity; Physics.SyncTransforms();
         float initialHealth=target.Health;
         var actions = actor.GetComponent<CharacterActionStateMachine>();
         string result;
         try
         {
+            Check(actor.GetComponentsInChildren<MeleeAttack>(true).Length == 1 && actions.Attack &&
+                actions.Attack.transform.parent == actor.transform, "one melee attack on a player child");
             actions.Tick(new CharacterActionInput(Vector3.zero, Vector3.forward, true, false), 0);
             Check(actions.Phase == CharacterActionPhase.Windup && actions.IsDrawAttack, "draw attack starts in windup");
             Check(actions.WindupDuration < actions.CurrentMove.windup, "draw attack has shorter preparation");
@@ -69,7 +70,7 @@ public sealed class PrototypeSmokeTest : MonoBehaviour {
         string path=Path.Combine(Application.persistentDataPath,"smoke-result.txt");
         File.WriteAllText(path,result); Debug.Log(result);
         if (quit) Application.Quit(result.StartsWith("PASSED") ? 0 : 1);
-        actor.GetComponent<FocusState>().ResetState(); foreach(var enemy in FindEnemies()) enemy.RestoreHealth(); actor.AcceptInput=true;
+        actor.GetComponentInChildren<FocusState>().ResetState(); foreach(var enemy in FindEnemies()) enemy.RestoreHealth(); actor.AcceptInput=true;
     }
     void CheckKnockdown(PrototypePlayer player, CharacterActionStateMachine actions)
     {
@@ -88,7 +89,7 @@ public sealed class PrototypeSmokeTest : MonoBehaviour {
         Check(actions.Phase == CharacterActionPhase.GetUp && landed.z < start.z - .3f,
             "knockdown pushes away from the attacker and enters get-up");
         vitals.ReceivePunch(10, start + Vector3.forward);
-        Check(Mathf.Approximately(vitals.actor.Health, initialHealth - 10), "downed character cannot be hit again");
+        Check(Mathf.Approximately(vitals.actor.Health, initialHealth), "hits use knockdown instead of health damage");
 
         actions.Tick(command, actions.getUpDuration * .5f);
         Check(!vitals.IsInvulnerable, "protection ends halfway through get-up");
@@ -104,8 +105,8 @@ public sealed class PrototypeSmokeTest : MonoBehaviour {
 
     void CheckCombo(PrototypePlayer player, CharacterActionStateMachine actions)
     {
-        var enemies = FindEnemies();
-        var focus = player.GetComponent<FocusState>();
+        var enemies = FindPunchingEnemies();
+        var focus = player.GetComponentInChildren<FocusState>();
         var primary = enemies[0];
         var secondary = enemies[1];
         Vector3 originalPrimary = primary.transform.position;
@@ -168,32 +169,38 @@ public sealed class PrototypeSmokeTest : MonoBehaviour {
             actor => actor.team == CombatTeam.Enemy);
     }
 
+    static DamageableActor[] FindPunchingEnemies() =>
+        Array.FindAll(FindEnemies(), actor => actor.GetComponent<EnemyTaskBrain>());
+
     int assertions;
     void Check(bool value,string name) { assertions++; if(!value) throw new Exception(name); }
     static string ReadCsv(string path) { using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)) using(var reader=new StreamReader(stream)) return reader.ReadToEnd(); }
     string RunChecks() {
         var player=FindFirstObjectByType<PrototypePlayer>(); player.AcceptInput=false;
-        var focus=player.GetComponent<FocusState>(); var enemies=FindEnemies();
+        var focus=player.GetComponentInChildren<FocusState>(); var enemies=FindPunchingEnemies();
         var a=enemies[0]; var b=enemies[1];
-        Check(enemies.Length==3,"three enemies");
+        Check(enemies.Length==3 && FindEnemies().Length==4,"three punchers and one stone runner");
         var motor = player.GetComponent<CharacterMotor>();
-        var attack = player.GetComponent<MeleeAttack>();
+        var attack = player.GetComponentInChildren<MeleeAttack>();
         Vector3 old=player.transform.position; motor.Move(player.viewCamera.transform.right,.2f);
         Check(Vector3.Distance(old,player.transform.position)>.5f,"movement");
         Check(player.viewCamera.orthographic && player.viewCamera.transform.forward.y<-.4f,"isometric camera");
         player.transform.position=a.transform.position+Vector3.back*2; player.transform.rotation=Quaternion.identity; Physics.SyncTransforms();
         float hp=a.Health; Check(attack.ResolveImpact()==a && a.Health<hp,"sword detection and damage");
         focus.ResetState(); focus.Hit(a,1); float p=focus.Progress; focus.Hit(a,1); Check(focus.Progress>p,"same-target accumulation");
+        Check(Mathf.Approximately(focus.DamageFor(a), 1f + .5f * focus.Progress) && focus.DamageFor(b) == 1f,
+            "focus buildup increases damage only against its target");
         focus.Hit(b,1); Check(focus.Target==b && Mathf.Approximately(focus.Progress,focus.progressPerHit),"target switch reset");
         focus.Tick(focus.decayDelay+1); Check(focus.Progress==0,"decay");
         focus.ResetState(); for(int i=0;i<10;i++) focus.Hit(a,1); Check(!focus.IsHyper,"probability gate");
-        focus.Hit(a,0); Check(focus.IsHyper,"hyperfocus entry"); Check(focus.DamageFor(a)>1 && focus.DamageFor(b)==1,"target-specific bonus");
+        focus.Hit(a,0); Check(focus.IsHyper,"hyperfocus entry"); Check(Mathf.Approximately(focus.DamageFor(a), 2f) && focus.DamageFor(b)==1,"target-specific double damage");
         hp=a.Health; attack.ResolveImpact(); Check(hp-a.Health>attack.baseDamage,"increased damage through combat");
         focus.Tick(focus.decayDelay+.01f); Check(focus.IsExiting,"inactivity starts exit"); focus.Tick(focus.exitDuration+1); Check(!focus.IsHyper && focus.Progress==0,"gradual exit completes");
         focus.ResetState(); for(int i=0;i<10 && !focus.IsHyper;i++) focus.Hit(a,0);
         focus.Hit(b, 0);
         Check(focus.IsExiting && focus.Target == a, "outgoing hyperfocus keeps its target while fading");
-        Check(focus.DamageFor(b) == 1, "new target does not inherit outgoing bonus");
+        Check(Mathf.Approximately(focus.DamageFor(b), 1f + .5f * focus.progressPerHit),
+            "new target receives only its own buildup bonus");
         float fadeStep = focus.exitDuration / (focus.minimumHits + 1);
         for (int i = 1; i < focus.minimumHits; i++)
         {

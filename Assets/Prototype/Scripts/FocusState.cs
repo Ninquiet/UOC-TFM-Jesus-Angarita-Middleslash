@@ -11,7 +11,7 @@ namespace Aberracion
         [Range(0, 1)] public float entryThreshold = .7f;
         [Min(1)] public int minimumHits = 7;
         [Range(0, 1)] public float entryChance = .45f;
-        [Min(1)] public float damageMultiplier = 2.2f;
+        [Min(1)] public float damageMultiplier = 2f;
         [Min(.1f)] public float exitDuration = 2.5f;
         public SessionTelemetry telemetry;
 
@@ -20,6 +20,8 @@ namespace Aberracion
         public float HyperStrength { get; private set; }
         public bool IsHyper { get; private set; }
         public bool IsExiting { get; private set; }
+        public bool IsEngaged(int requiredHits) => isActiveAndEnabled && !IsExiting && Target && Target.IsAlive &&
+            (IsHyper || (hits>=requiredHits && buildupProgress>0));
 
         DamageableActor hyperTarget;
         DamageableActor buildupTarget;
@@ -32,9 +34,11 @@ namespace Aberracion
 
         public float DamageFor(DamageableActor target)
         {
-            return IsHyper && target == hyperTarget
-                ? Mathf.Lerp(1, damageMultiplier, HyperStrength)
-                : 1;
+            if (!target)
+                return 1f;
+            if (IsHyper && target == hyperTarget)
+                return Mathf.Lerp(1f, damageMultiplier, HyperStrength);
+            return target == buildupTarget ? 1f + .5f * buildupProgress : 1f;
         }
 
         public void Hit(DamageableActor target, float randomSample)

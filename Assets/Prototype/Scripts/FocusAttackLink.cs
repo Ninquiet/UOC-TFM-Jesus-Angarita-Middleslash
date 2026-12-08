@@ -23,6 +23,9 @@ namespace Aberracion
 
         DamageableActor GetFocusTarget() => focus.Target;
 
-        void AddFocus(DamageableActor target) => focus.Hit(target, Random.value);
+        void AddFocus(DamageableActor target)
+        {
+            if(target.team==CombatTeam.Enemy) focus.Hit(target,Random.value);
+        }
     }
 }

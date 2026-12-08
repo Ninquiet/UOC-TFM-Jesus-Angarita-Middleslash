@@ -21,13 +21,17 @@ namespace Aberracion
         {
             float duration = Duration(actor);
             float previousProgress = Mathf.Clamp01(previousTime / duration);
+            Vector3 startingPosition = actor.Facing.position;
             float step = actor.CurrentMove.advance *
-                (Mathf.SmoothStep(0, 1, actor.PhaseProgress) - Mathf.SmoothStep(0, 1, previousProgress));
+                (AttackMotion.Progress(actor.PhaseProgress) - AttackMotion.Progress(previousProgress));
             actor.QueueAttack(input);
             actor.Motor.MoveBy(direction * step, deltaTime);
 
             bool finished = actor.Elapsed >= duration;
-            if (!hitResolved && actor.PhaseProgress >= .75f)
+            if (actor.Attack.HasAnimatedBlade)
+                actor.Attack.ResolveBladeSweep(AttackMotion.Progress(previousProgress),
+                    AttackMotion.Progress(actor.PhaseProgress), startingPosition, actor.CurrentMove.damageScale);
+            else if (!hitResolved && actor.PhaseProgress >= .75f)
             {
                 var move = actor.CurrentMove;
                 hitResolved = actor.Attack.ResolveImpact(move.damageScale, move.arc, move.hitsMultipleTargets, finished) != null;

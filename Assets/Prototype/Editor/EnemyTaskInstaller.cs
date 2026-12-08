@@ -25,7 +25,8 @@ namespace Aberracion.Editor
             session.playerHealth = playerHealth;
 
             foreach (var enemy in session.enemies)
-                AttachEnemy(enemy, playerHealth, arenaFloor);
+                if (!enemy.GetComponent<StoneRunner>())
+                    AttachEnemy(enemy, playerHealth, arenaFloor);
         }
 
         static void AttachEnemy(DamageableActor enemy, DamageableActor player, Collider arenaFloor)
@@ -61,7 +62,7 @@ namespace Aberracion.Editor
             Undo.RecordObject(original, "Hide enemy placeholder");
             original.enabled = false;
 
-            var targetVisual = enemy.GetComponent<TargetHitVisual>();
+            var targetVisual = enemy.GetComponentInChildren<TargetHitVisual>(true);
             Undo.RecordObject(targetVisual, "Connect Enemy Task hit feedback");
             targetVisual.body = renderer;
 
@@ -71,9 +72,6 @@ namespace Aberracion.Editor
             brain.actor = enemy;
             brain.punch = punch;
             brain.patrolFloor = arenaFloor;
-            var guard = Undo.AddComponent<EnemyTaskGuard>(enemy.gameObject);
-            guard.actor = enemy;
-            guard.brain = brain;
 
             var animation = Undo.AddComponent<EnemyTaskAnimation>(enemy.gameObject);
             animation.brain = brain;
@@ -159,3 +157,4 @@ namespace Aberracion.Editor
         }
     }
 }
+

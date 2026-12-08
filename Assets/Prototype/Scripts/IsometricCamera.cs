@@ -24,7 +24,7 @@ namespace Aberracion
             normalSize = view.orthographicSize;
             if (target)
             {
-                focus = target.GetComponent<FocusState>();
+                focus = target.GetComponentInChildren<FocusState>();
                 playerBounds = new ActorBounds(target);
             }
         }

@@ -11,6 +11,9 @@ namespace Aberracion
         CharacterController controller;
 
         public float PlanarSpeed => Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
+        public Vector3 PlanarVelocity => Vector3.ProjectOnPlane(controller.velocity, Vector3.up);
+        public bool IsGrounded => controller.enabled && controller.isGrounded;
+        public CollisionFlags MoveAir(Vector3 displacement) => controller.Move(displacement);
 
         void Awake() => controller = GetComponent<CharacterController>();
 

@@ -20,6 +20,7 @@ namespace Aberracion
         public GameObject mossTilePrefab;
         public GameObject vegetationTilePrefab;
         public GameObject bridgeTilePrefab;
+        public bool CollapsePaused { get; set; }
 
         readonly List<ArenaTile> collapseOrder = new List<ArenaTile>();
         readonly Dictionary<Vector2Int, ArenaTile> tiles = new Dictionary<Vector2Int, ArenaTile>();
@@ -34,7 +35,7 @@ namespace Aberracion
         public float TimeUntilCollapse(Vector3 position)
         {
             if (!tiles.TryGetValue(CellAt(position),out var tile) || !tile.IsSolid) return 0;
-            return enabled ? forecast.Remaining(tile,collapseOrder,nextTile,timer,collapseInterval) : float.PositiveInfinity;
+            return enabled && !CollapsePaused ? forecast.Remaining(tile,collapseOrder,nextTile,timer,collapseInterval) : float.PositiveInfinity;
         }
         public bool SupportsFor(Vector3 position,float seconds,float margin=0)
         {
@@ -114,6 +115,7 @@ namespace Aberracion
 
         void Update()
         {
+            if (CollapsePaused) return;
             timer += Time.deltaTime * player.EncounterTimeScale;
             while (timer >= collapseInterval && nextTile < collapseOrder.Count)
             {

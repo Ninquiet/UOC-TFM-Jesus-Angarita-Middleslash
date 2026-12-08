@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Aberracion
@@ -19,6 +20,8 @@ namespace Aberracion
         public bool WithWeaponDrawn { get; private set; }
         public float VerticalSpeed { get; private set; }
         public float LaunchSpeed { get; private set; }
+        public event Action Started;
+        public event Action Landed;
         public bool MissedLanding => IsAirborne && VerticalSpeed < 0 && motor.transform.position.y < launchY - .5f;
         public bool CanStart => bufferedInput > 0 && motor.IsGrounded;
         float launchY;
@@ -41,6 +44,7 @@ namespace Aberracion
             LaunchSpeed = Mathf.Sqrt(2 * gravity * Mathf.Lerp(standingHeight, runningHeight, running));
             VerticalSpeed = LaunchSpeed;
             velocity = Vector3.ClampMagnitude(direction, 1) * horizontalSpeed;
+            Started?.Invoke();
         }
         public bool Advance(CharacterActionInput input, float delta)
         {
@@ -54,7 +58,7 @@ namespace Aberracion
             VerticalSpeed = nextSpeed;
             if ((collision & CollisionFlags.Above) != 0 && VerticalSpeed > 0) VerticalSpeed = 0;
             bool landed = VerticalSpeed <= 0 && (collision & CollisionFlags.Below) != 0;
-            if (landed) { IsAirborne = false; VerticalSpeed = 0; }
+            if (landed) { IsAirborne = false; VerticalSpeed = 0; Landed?.Invoke(); }
             return landed;
         }
         public void Cancel()

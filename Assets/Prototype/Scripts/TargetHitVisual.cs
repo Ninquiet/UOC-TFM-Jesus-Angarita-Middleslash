@@ -51,6 +51,7 @@ namespace Aberracion
         }
         void Flash(float damage)
         {
+            if (!actor.IsAlive) { ClearFlash(); return; }
             flash = flashDuration;
             SetWhite(true);
         }
@@ -69,6 +70,7 @@ namespace Aberracion
         }
         void LateUpdate()
         {
+            if (!actor.IsAlive) return;
             flash = Mathf.Max(0, flash - Time.deltaTime);
             SetWhite(flash > 0);
             float amount = focus && focus.Target == actor ? focus.Progress : 0;

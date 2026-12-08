@@ -14,6 +14,8 @@ namespace Aberracion
         public float EffectiveGrowthPerSecond => growthPerSecond * GrowthMultiplier;
         [Min(0)] public float growthPerSecond = .025f;
         public float Progress { get; private set; }
+        public bool AccumulationPaused { get; set; }
+        public void RaiseTo(float minimum) => Progress = Mathf.Max(Progress, Mathf.Clamp01(minimum));
         public event Action Dissipated;
         public event Action Reset;
         bool wasCalm;
@@ -29,7 +31,7 @@ namespace Aberracion
                 Progress = 0;
                 if (!wasCalm) Dissipated?.Invoke();
             }
-            else Progress = Mathf.Clamp01(Progress + EffectiveGrowthPerSecond * Mathf.Max(0, seconds));
+            else if (!AccumulationPaused) Progress = Mathf.Clamp01(Progress + EffectiveGrowthPerSecond * Mathf.Max(0, seconds));
             wasCalm = complete;
         }
 

@@ -50,7 +50,7 @@ namespace Aberracion
         {
             IsFalling = true;
             Fallen?.Invoke();
-            actor.ApplyDamage(actor.Health);
+            actor.Defeat();
             if (player && player.Jump) velocity = Mathf.Max(0, -player.Jump.VerticalSpeed);
             lifecycle.BeginFall();
             if (player && progression) progression.PlayerFell();

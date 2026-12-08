@@ -5,16 +5,19 @@ namespace Aberracion
 {
     public sealed class KeyGate : MonoBehaviour
     {
-        [Min(1)] public int requiredKeys = 2;
+        [Min(0)] public int requiredKeys = 2;
         public Collider barrier;
         public Transform door;
         public TextMesh counter;
         public Transform keySocket;
         public GateKeyPillars keyPillars;
+        [Min(.1f)] public float openingHeight = 3.5f;
         readonly HashSet<int> delivered=new HashSet<int>();
         int reserved;
         public int Collected { get; private set; }
-        public bool IsOpen => Collected >= requiredKeys;
+        public bool IsOpen => !lessonLocked && Collected >= requiredKeys;
+        bool lessonLocked;
+        public void SetLessonLock(bool locked) { lessonLocked = locked; Refresh(); }
         Vector3 closedPosition;
 
         void Awake()
@@ -27,7 +30,7 @@ namespace Aberracion
         void Start() => Refresh();
         void Update()
         {
-            Vector3 desired = closedPosition + (IsOpen ? Vector3.up * 3.5f : Vector3.zero);
+            Vector3 desired = closedPosition + (IsOpen ? Vector3.up * openingHeight : Vector3.zero);
             door.localPosition = Vector3.MoveTowards(door.localPosition, desired, Time.deltaTime * 4);
             if (counter && Camera.main)
                 counter.transform.rotation = Camera.main.transform.rotation;

@@ -14,6 +14,7 @@ namespace Aberracion
         public DamageableActor[] enemies;
         public DestructibleProp[] props = new DestructibleProp[0];
         public KeyGate gate;
+        public StageLesson lesson;
         public Bounds exitArea;
 
         public void SetEnemiesActive(bool active)

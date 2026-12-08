@@ -8,7 +8,7 @@ namespace Aberracion
         readonly CharacterActionStateMachine player;
         readonly PrototypePlayer input;
         readonly CharacterController controller;
-        readonly CapsuleCollider capsule;
+        readonly Collider body;
         readonly EnemyActivities activities;
         readonly Quaternion spawnRotation;
         Vector3 spawn;
@@ -21,7 +21,7 @@ namespace Aberracion
             this.player = player;
             input = root.GetComponent<PrototypePlayer>();
             controller = root.GetComponent<CharacterController>();
-            capsule = root.GetComponent<CapsuleCollider>();
+            body = root.GetComponent<Collider>();
             activities = new EnemyActivities(root.gameObject);
             spawn = root.position;
             spawnRotation = root.rotation;
@@ -42,7 +42,7 @@ namespace Aberracion
 
         public void Disappear()
         {
-            if (capsule) capsule.enabled = false;
+            if (body) body.enabled = false;
             FallBurst.Play(root.position + Vector3.up * .6f);
             SetHidden(true);
         }
@@ -50,7 +50,7 @@ namespace Aberracion
         public void Restore()
         {
             SetHidden(false);
-            if (capsule) capsule.enabled = true;
+            if (body) body.enabled = true;
             if (controller) controller.enabled = false;
             root.position = spawn;
             if (!player) root.rotation = spawnRotation;

@@ -12,6 +12,8 @@ namespace Aberracion
         public Chaos chaos;
         public int CurrentStage { get; private set; }
         public bool Completed { get; private set; }
+        public bool CalmIntroduced { get; private set; }
+        public void IntroduceCalm() => CalmIntroduced = true;
         public bool IsTransitioning => transition.IsRunning;
         public bool CheckpointClosed { get; private set; }
 
@@ -63,6 +65,7 @@ namespace Aberracion
             stage.SetPropsActive(true);
             player.GetComponent<ArenaFall>().SetSpawn(stage.checkpoint.position);
             arena.ActivateArea(stage.collapseArea);
+            if (stage.lesson) stage.lesson.BeginAttempt();
         }
         public void LostKey(DamageableActor enemy)
         {
@@ -91,6 +94,7 @@ namespace Aberracion
             stage.RestoreProps();
             player.GetComponent<DamageableActor>().RestoreHealth();
             arena.ActivateArea(stage.collapseArea);
+            if (stage.lesson) stage.lesson.BeginAttempt();
         }
     }
 }

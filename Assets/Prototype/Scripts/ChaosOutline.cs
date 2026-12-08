@@ -24,6 +24,7 @@ namespace Aberracion
         float displayedChaos;
         float agitation;
         public Color Color { get; private set; }
+        public float Visibility { get; set; } = 1;
         public Color BaseColor => configuration ? configuration.BaseColor(category) : UnityEngine.Color.white;
 
         void Start()
@@ -89,7 +90,10 @@ namespace Aberracion
         public void DrawMask(CommandBuffer commands, Material material)
         {
             if (!isActiveAndEnabled || sources == null || Color.a <= .01f) return;
-            commands.SetGlobalColor("_OutlineColor",Color);
+            Color visibleColor = Color;
+            visibleColor.a *= Mathf.Clamp01(Visibility);
+            if (visibleColor.a <= .01f) return;
+            commands.SetGlobalColor("_OutlineColor",visibleColor);
             foreach (var part in parts)
             {
                 var source=part.source;

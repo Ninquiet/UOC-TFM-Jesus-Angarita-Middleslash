@@ -286,6 +286,10 @@ MonoBehaviour:
   lifetime: 0.85
   height: 1.15
   rise: 0.95
+  strongHitDamage: 100
+  minimumScale: 0.85
+  maximumScale: 2.2
+  impactPunch: 0.35
 --- !u!114 &85404405349290423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -988,6 +992,7 @@ Transform:
   - {fileID: 5857306497982053584}
   - {fileID: 7494699752845624184}
   - {fileID: 2193761726220913868}
+  - {fileID: 6680339011752577601}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &185167546847223599
@@ -1421,6 +1426,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5917809230235540710}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8788348747219921655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6680339011752577601}
+  - component: {fileID: 2624122540126669476}
+  m_Layer: 0
+  m_Name: Death feedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6680339011752577601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8788348747219921655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1040004403309893867}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2624122540126669476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8788348747219921655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0422d49d898d1314fb8d7403c3747a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aberracion.EnemyDissolve
+  actor: {fileID: 1786092412078796936}
+  fall: {fileID: 1385816715382748231}
+  duration: 0.85
 --- !u!1 &8874451422560738471
 GameObject:
   m_ObjectHideFlags: 0

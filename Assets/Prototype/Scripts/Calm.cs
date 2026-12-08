@@ -17,6 +17,13 @@ namespace Aberracion
         public float Slowdown { get; private set; }
         public float Scale => 1f - Slowdown;
         public bool IsCharging => stationaryTime > 0 && breakRemaining <= 0;
+        public float StationarySeconds => stationaryTime;
+        public bool Available { get; private set; } = true;
+        public void SetAvailable(bool available)
+        {
+            Available = available;
+            if (!available) ResetProgress();
+        }
         public float ChargeProgress => IsCharging && maxSlowdown > 0 ? Slowdown / maxSlowdown : 0;
         float stationaryTime;
         float breakRemaining;
@@ -41,6 +48,7 @@ namespace Aberracion
 
         internal void Tick(bool stationary, float deltaTime)
         {
+            if (!Available) return;
             if (breakRemaining > 0f)
             {
                 float step = Mathf.Min(Mathf.Max(0f, deltaTime), breakRemaining);

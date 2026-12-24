@@ -1,0 +1,8 @@
+id;regla;esperado;observado;resultado
+C01;Un golpe enemigo derriba y no quita salud;derribado, 100;derribado, 100;Correcto
+C02;Al caer al suelo se hunden tres baldosas vecinas;3;3;Correcto
+C03;La energía que no cabe se pierde;energía al máximo;energía 5 de 5;Correcto
+C04;Lo recuperado entra aunque el círculo esté lleno;Atacar x4 en el círculo de 6;Atacar x4 en Wheel, 6 acciones;Correcto
+C05;Ocho golpes seguidos no matan;vivo, isla 5;vivo, isla 5;Correcto
+C06;Caer al vacío repite la isla;cae y vuelve;cae y vuelve;Correcto
+C07;El cuaderno sobrevive y no devuelve la energía gastada;Atacar x4 guardado, energía no mayor que 3;guardadas 1, energía 3;Correcto

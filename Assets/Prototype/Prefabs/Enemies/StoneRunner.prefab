@@ -97,7 +97,7 @@ MonoBehaviour:
   arenaFloor: {fileID: 0}
   visual: {fileID: 5929229703610147340}
   aimDuration: 1.033333
-  recoveryDuration: 1.5
+  recoveryDuration: 0.9
   hitDuration: 0.633333
   releaseFraction: 0.65
   turnSpeed: 720

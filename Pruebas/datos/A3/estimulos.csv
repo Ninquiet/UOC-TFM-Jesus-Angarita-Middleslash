@@ -1,0 +1,13 @@
+enemigo,isla,situacion,semilla,segundos,pensamientos_atacar,pensamientos_esquivar,por_minuto,intervalo_medio_s
+Esfera de practica,2,quieto,1,30,8,0,16.0,3.6
+Esfera de practica,2,quieto,2,30,8,0,16.0,3.6
+Esfera de practica,2,en revision,1,10,0,0,0.0,
+Esfera de practica,2,fuera de alcance,1,10,0,0,0.0,
+Resistente,5,quieto,1,30,6,2,16.0,3.34
+Resistente,5,quieto,2,30,7,2,18.0,2.92
+Resistente,5,en revision,1,10,0,0,0.0,
+Resistente,5,fuera de alcance,1,10,0,0,0.0,
+Lanzador de piedras,7,quieto,1,30,7,3,20.0,2.81
+Lanzador de piedras,7,quieto,2,30,7,1,16.0,3.36
+Lanzador de piedras,7,en revision,1,10,0,0,0.0,
+Lanzador de piedras,7,fuera de alcance,1,10,0,0,0.0,

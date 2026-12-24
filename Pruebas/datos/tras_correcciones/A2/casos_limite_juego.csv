@@ -1,0 +1,10 @@
+id;regla;esperado;observado;resultado
+J01;Calma completa ralentiza a los rivales y no el tiempo del juego;Rivales al 15 %, Time.timeScale 1;15 %, Time.timeScale 1;Correcto
+J02;Al moverse, los rivales recuperan su ritmo de forma gradual;De 15 % a 100 % sin quedarse bloqueado;7.083 s hasta el 100 %;Correcto
+J03;Guardar con el raton durante la revision;Esquivar en el cuaderno y 2 menos de energia;Notebook, energia 3 a 1;Correcto
+J04;Un golpe interrumpe la revision;Revision cerrada y generacion reanudada;revision False, meditando False;Correcto
+J05;Fusionar, llegar un pensamiento y cambiar de isla a la vez, con una accion guardada;Sin duplicados ni perdidas;3 acciones unicas, Atacar x4, guardada: Notebook, recien llegada: Wheel;Correcto
+J06;Caer conserva lo guardado en el cuaderno;Esquivar sigue guardada;cuaderno con 1 acciones, energia 1 a 1;Correcto
+J07;Tras caer se restablece el estado inicial;2 acciones en el circulo, sin Focus, tiempo normal;2 acciones, Focus 0, Time.timeScale 1;Correcto
+J08;La pausa detiene el desgaste y se reanuda;Time.timeScale 0 y luego 1, sin desgaste;0 y 1, 0.017 s gastados;Correcto
+J09;Reiniciar a mitad de un combo a camara lenta;Tiempo, energia, limites, Focus y Calma en su valor inicial;camara lenta 0.55 a 1, energia 2, limite 3, Focus 0, isla 1;Correcto

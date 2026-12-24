@@ -1,0 +1,9 @@
+suceso,tiempo_s,rivales_vivos,puerta_abierta,campana_completada
+inicio,0,1,0,0
+primer rival retirado,1,0,0,0
+llega un refuerzo,4.017,1,0,0
+refuerzo retirado,5.517,0,0,0
+llega un refuerzo,8.533,1,0,0
+refuerzo retirado,10.033,0,0,0
+campana completada,13.517,0,1,1
+escena al pulsar una tecla,Title,,,

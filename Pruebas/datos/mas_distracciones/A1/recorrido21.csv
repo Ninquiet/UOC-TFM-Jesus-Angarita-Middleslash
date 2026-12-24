@@ -1,0 +1,9 @@
+recorrido,isla,tipo,superada,duracion_s,reapariciones,ataques,acciones_usadas,combinaciones,dano_recibido,energia_al_salir,pensamientos_generados,desplazadas,nota
+21,1,Mind,1,18.609,0,1,2,1,0,4,6,0,utiles 0 grises 0 esperas 0 
+21,2,SheatheAndRun,1,11.25,0,2,4,0,0,4,8,1,utiles 1 grises 1 esperas 0 
+21,3,Calm,1,12.4,0,0,0,0,0,5,6,4,utiles 0 grises 5 esperas 0 
+21,4,CorridorTraversal,1,21.567,0,4,10,0,0,5,17,6,utiles 0 grises 5 esperas 368 
+21,5,Timing,1,98.783,1,24,24,0,100,5,62,18,utiles 8 grises 13 esperas 2349 
+21,6,Focus,1,74.361,1,16,16,3,100,5,55,17,utiles 7 grises 10 esperas 750 
+21,7,StoneRunner,1,23.902,0,2,2,1,0,7,11,5,utiles 1 grises 4 esperas 0 
+21,8,Combination,1,65.482,0,14,15,2,0,7,41,14,utiles 4 grises 9 esperas 1247 

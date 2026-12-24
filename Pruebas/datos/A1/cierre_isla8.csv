@@ -1,0 +1,6 @@
+suceso,tiempo_s,rivales_vivos,puerta_abierta,campana_completada
+inicio,0,1,0,0
+primer rival retirado,1,0,0,0
+llegan los refuerzos,3.017,2,0,0
+refuerzos retirados,3.067,0,0,0
+campana completada,6.55,0,1,1

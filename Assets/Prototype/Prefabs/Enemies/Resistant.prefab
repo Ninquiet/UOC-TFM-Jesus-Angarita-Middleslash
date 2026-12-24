@@ -1089,7 +1089,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aberracion.TrainingEnemy
   actorId: Resistant
   team: 1
-  maxHealth: 600
+  maxHealth: 130
 --- !u!114 &2571120638052329333
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1115,8 +1115,8 @@ MonoBehaviour:
     extentY: {fileID: 2696647940277912282}
     extentZ: {fileID: 2553859262591839441}
   damage: 18
-  turnSpeed: 240
-  turnPauseDuration: 0.2
+  turnSpeed: 300
+  turnPauseDuration: 0.12
   impactFraction: 0.47
 --- !u!114 &5115368980424461708
 MonoBehaviour:
@@ -1136,14 +1136,14 @@ MonoBehaviour:
   patrolRadius: 4
   activationRange: 10
   punchStartRange: 4.65
-  jumpInterval: 3
+  jumpInterval: 2.2
   jumpDistance: 4
   jumpDuration: 0.72
   jumpHeight: 0.85
   punchesPerBurst: 4
   windupDuration: 0.45
   punchDuration: 0.56
-  exhaustedDuration: 4.25
+  exhaustedDuration: 3
   recoveryAfterHit: 3
   recoveryDuration: 0.58
   punchAimFraction: 0.3

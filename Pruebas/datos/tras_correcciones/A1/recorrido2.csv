@@ -1,0 +1,9 @@
+recorrido,isla,tipo,superada,duracion_s,reapariciones,ataques,acciones_usadas,combinaciones,dano_recibido,energia_al_salir,pensamientos_generados,desplazadas,nota
+2,1,Mind,1,18.609,0,1,2,1,0,4,6,0,
+2,2,SheatheAndRun,1,11.233,0,2,4,0,0,4,6,1,
+2,3,Calm,1,11.367,0,0,0,0,0,5,3,1,
+2,4,CorridorTraversal,1,19.867,0,4,10,0,0,5,12,0,
+2,5,Timing,1,49.917,0,12,12,0,0,5,27,7,
+2,6,Focus,1,30.995,0,2,2,4,0,5,12,1,
+2,7,StoneRunner,1,23.072,0,2,2,1,0,7,8,2,
+2,8,Combination,1,61.767,0,22,23,2,0,7,31,3,

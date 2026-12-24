@@ -1,0 +1,120 @@
+{
+  "proyecto": "MiddleSlash",
+  "fecha": "2026-12-24",
+  "linea_base": {
+    "revision_git": "b84d4c92a6a6295fda2ff64b8f292fda7f30e509",
+    "cambios_locales_sin_confirmar": true,
+    "huella_assets_projectsettings_packages": "4b961b047c8b287a26d85cd4925a7286472f767d",
+    "unity": "6000.3.5f2",
+    "escena": "Assets/Scenes/PrototypePEC2.unity"
+  },
+  "metodo": {
+    "simulacion": {
+      "paso_s": 0.016667,
+      "semillas": 100,
+      "variacion_de_llegadas": "±50 % del intervalo medio"
+    },
+    "en_juego": {
+      "entorno": "Editor de Unity en Play Mode",
+      "entrada": "teclado y ratón virtuales",
+      "paso_s": 0.016667,
+      "resolucion": "1135x674"
+    }
+  },
+  "parametros": {
+    "circulo": {
+      "acciones_maximas": 6,
+      "pensamientos_fuera": 12,
+      "viaje_s": 5,
+      "desvanecimiento_s": 4,
+      "presion_de_llegada": 1,
+      "bonus_organizada": 1,
+      "separacion_minima_grados": 30
+    },
+    "accion": {
+      "duracion_s": 28,
+      "duracion_extra_por_rango_s": 16,
+      "usos_por_rango": 2,
+      "carga_por_golpe_s": 0.5
+    },
+    "impulso": {
+      "por_uso": 0.34,
+      "perdida_rival": 0.25,
+      "mantenimiento_s": 6,
+      "decaimiento_por_s": 0.06,
+      "resistencia_extra": 2.5,
+      "expansion": 1.4
+    },
+    "energia": {
+      "inicial": 2,
+      "maximo_inicial": 4,
+      "coste_guardar": 2
+    },
+    "limites_iniciales": {
+      "fusion": 3,
+      "cuaderno": 2
+    },
+    "crecimiento_por_isla_fusion_energia_cuaderno": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "calma": {
+      "frenado_maximo": 0.85,
+      "tiempo_hasta_maximo_s": 2.5,
+      "recuperacion_por_s": 0.12,
+      "rotura_por_golpe_s": 0.15
+    },
+    "focus": {
+      "por_golpe": 0.22,
+      "espera_antes_de_bajar_s": 3.4,
+      "umbral_hiperfoco": 0.7,
+      "golpes_minimos": 4,
+      "probabilidad": 0.45,
+      "multiplicador_dano": 2,
+      "salida_s": 2.5
+    }
+  },
+  "islas": [
+    "Mente",
+    "Enfundar y correr",
+    "Calma",
+    "Pasillo y saltos",
+    "Resistente",
+    "Focus",
+    "Lanzador de piedras",
+    "Combinación"
+  ]
+}

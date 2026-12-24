@@ -1,0 +1,4 @@
+isla 5 superada False tiempo 120.017 derribos 1 caidas 0 ataques 14 fusiones 1
+isla 6 superada True tiempo 66.68 derribos 1 caidas 2 ataques 13 fusiones 2
+isla 7 superada True tiempo 24.92 derribos 0 caidas 0 ataques 2 fusiones 1
+isla 8 superada True tiempo 71.613 derribos 2 caidas 0 ataques 21 fusiones 2

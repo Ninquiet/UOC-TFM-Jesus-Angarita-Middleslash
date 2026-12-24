@@ -1,7 +1,21 @@
-- Usa **WASD** para moverte.
-- Haz **clic izquierdo** o pulsa **K** para atacar hacia donde mira el personaje.
-- Pulsa **Q** para enfundar el arma.
-- Pulsa **Espacio** para saltar; mantenlo para ganar altura. Al correr, saltas más alto y más lejos.
+# Middle Slash
+
+Solo puedes hacer lo que tienes en la mente. Lo que te rodea inspira pensamientos, los pensamientos se convierten en acciones y las distracciones ocupan sitio. El único peligro es caer.
+
+## Controles
+
+- **WASD**: moverte.
+- **Mantener clic izquierdo y apuntar**: señalar una acción del círculo. Al **soltar**, se usa.
+- **Seguir manteniendo** sobre un Atacar fusionado: cargar varios golpes.
+- **E**: abrir o cerrar la revisión de la mente.
+  - **Arrastrar**: recolocar, fusionar dos acciones iguales o guardar en el cuaderno.
+  - **Clic derecho**: expulsar una acción.
+- **Quedarte quieto**: recuperar la calma, que frena el mundo y borra las distracciones.
+- **Escape**: pausa, reiniciar el nivel o salir.
+
+Saltar, esquivar, correr y enfundar también son pensamientos: no tienen tecla propia.
+
+## Vídeo
 
 Gameplay de dos minutos
 

@@ -1,0 +1,13 @@
+condicion,distancia_m,semilla,tiempo_mundo_s,tiempo_encuentro_s,derribos,primer_derribo_s,salud_final,segundos_en_calma,pensamientos_generados,duracion_objetivo_s,objetivo_disponible,usos_objetivo,salud_minima,reinicio_s
+A_en_movimiento,4,1,16,15.711,1,10.95,100,0,6,15.8,0,1,0,12.217
+A_en_movimiento,4,2,16,15.711,1,10.933,100,0,6,12,1,1,100,
+A_en_movimiento,4,3,16,15.711,1,11.017,100,0,7,15.734,0,1,0,12.283
+A_en_movimiento,4,4,16,15.711,1,11.1,100,0,8,15.667,0,1,0,12.35
+B_quieto,4,1,16,3.266,0,,100,13.867,1,12,1,1,100,
+B_quieto,4,2,16,3.266,0,,100,13.867,2,12,1,1,100,
+B_quieto,4,3,16,3.266,0,,100,13.867,2,12,1,1,100,
+B_quieto,4,4,16,3.266,0,,100,13.867,3,12,1,1,100,
+C_quieto_con_revision,4,1,16,2.842,0,,100,13.8,1,37.017,1,4,100,
+C_quieto_con_revision,4,2,16,2.842,0,,100,13.8,1,37.017,1,4,100,
+C_quieto_con_revision,4,3,16,2.842,0,,100,13.8,1,37.017,1,4,100,
+C_quieto_con_revision,4,4,16,2.842,0,,100,13.8,1,37.017,1,4,100,

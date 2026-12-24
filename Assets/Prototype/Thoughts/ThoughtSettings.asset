@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fdfe7554a822184686491b9f853ec5d, type: 3}
+  m_Name: ThoughtSettings
+  m_EditorClassIdentifier: Assembly-CSharp::Aberracion.Thoughts.ThoughtSettings
+  wheelCapacity: 6
+  floatingCapacity: 12
+  initialEnergy: 2
+  storageCost: 2
+  flightDuration: 5
+  settleDuration: 0.5
+  looseLifetime: 4
+  fadeDuration: 1
+  driftSpeed: 0.14
+  arrivalPressure: 1
+  organizedStabilityBonus: 1
+  momentumPerUse: 0.34
+  rivalLossPerUse: 0.25
+  momentumHold: 6
+  momentumDecay: 0.06
+  momentumCadence: 1
+  rivalSlowdown: 0.35
+  rivalSuppression: 0.5
+  momentumFlight: 0.8
+  momentumResistance: 1
+  momentumDeflection: 20
+  momentumExpansion: 1.4
+  surgeDuration: 1.1
+  expulsionDuration: 1.1
+  kickDuration: 0.8
+  chargeInterval: 0.5
+  dissolveDuration: 1.2
+  minimumAngleGap: 30
+  organizationThreshold: 1
+  gestureDistance: 28
+  pointerSensitivity: 1
+  assistRange: 200
+  assistAngle: 30
+  assistRelease: 34
+  wheelRadius: 210
+  mindRadius: 610
+  idleOpacity: 0.12
+  idleIconOpacity: 0.45
+  focusOpacity: 0.75
+  guidedOpacity: 0.65
+  iconRadius: 24
+  sizePerUse: 0.08
+  maximumSize: 1.9

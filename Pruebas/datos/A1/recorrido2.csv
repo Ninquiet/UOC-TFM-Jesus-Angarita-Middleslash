@@ -1,0 +1,9 @@
+recorrido,isla,tipo,superada,duracion_s,reapariciones,ataques,acciones_usadas,combinaciones,dano_recibido,energia_al_salir,pensamientos_generados,desplazadas,nota
+2,1,Mind,1,18.591,0,1,2,1,0,4,6,0,
+2,2,SheatheAndRun,1,12.133,0,2,3,0,0,4,5,1,
+2,3,Calm,1,11.383,0,0,0,0,0,5,4,0,
+2,4,CorridorTraversal,1,21.529,0,3,8,1,0,5,11,2,
+2,5,Timing,1,35.051,0,5,5,1,0,5,12,3,
+2,6,Focus,1,50.5,0,17,17,0,0,5,28,1,
+2,7,StoneRunner,1,54.399,0,7,9,2,0,7,29,7,
+2,8,Combination,0,301.28,5,58,61,7,500,7,167,28,posicion 189.961 96.322 fase Drawn

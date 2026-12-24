@@ -1,0 +1,26 @@
+id;regla;esperado;observado;resultado
+N01;Un pensamiento generado viaja y se inserta;En viaje a 4,9 s, en el círculo a 5,1 s;True/Wheel;Correcto
+N02;El viaje no consume duración;28 s menos el tiempo ya insertado;27.917 s;Correcto
+N03;Gastar el único uso rompe la acción;Desaparece;Gone;Correcto
+N04;Una acción rota no se puede volver a usar;Rechazo;Rechazo;Correcto
+N05;Rango 1 expira al agotarse su duración;Viva a 27,9 s y retirada a 28,1 s;True/Gone;Correcto
+N06;Fusionar dos acciones normales;Rango 2, 4 usos, 44 s, una sola instancia;Rango 2, 4 usos, 44 s, 1;Correcto
+N07;Al agotarse la duración pierde un rango;Rango 1 y 2 usos a los 44 s;Rango 1, 2 usos a 44.016 s;Correcto
+N08;Fusionar no recupera usos gastados (4 usos, 3 gastados, más una normal);3 usos (1 restante + 2 que aporta la normal);1 + 1 -> 4 usos;NO CUMPLE
+N09;Superar el límite de combinación (3);Rechazo, las dos conservan sus usos;LimitReached, 6 y 1;Correcto
+N10;Fusionar tipos distintos;Rechazo;Incompatible;Correcto
+N11;Guardar mueve la misma acción y cobra 2 de energía;En cuaderno, fuera del círculo, energía 0;Notebook, círculo 0, energía 0;Correcto
+N12;La acción guardada no se degrada;39 s tras 60 s;39 s;Correcto
+N13;Una acción guardada no se puede usar;Rechazo;Rechazo;Correcto
+N14;Recuperar conserva tipo, rango y usos y renueva la duración;Attack, rango 2, 4 usos, 44 s;Attack, rango 2, 4 usos, 44 s;Correcto
+N15;Recuperar dos veces la misma acción;Rechazo;Rechazo;Correcto
+N16;Guardar con 1 punto por debajo del coste;Rechazo sin cambios (energía 1, en el círculo);energía 1, Wheel;Correcto
+N17;Guardar con el cuaderno lleno;Rechazo sin cobrar (energía 2);energía 2, Wheel;Correcto
+N18;La energía no supera el máximo;6 al sumar 100;4 aceptados, total 6;Correcto
+N19;La energía no baja de cero;Rechazo al pagar 7;Rechazo, total 6;Correcto
+N20;Con el círculo lleno, la llegada sustituye a la acción a la que apunta;Atacar fuera, 6 en el círculo, sin poder usarse;Floating, 6, uso False;Correcto
+N21;Una acción desplazada se desvanece;Retirada a los 4 s;Gone;Correcto
+N22;Treinta llegadas simultáneas;Como máximo 12 en viaje y 6 en el círculo;12 en viaje, 6 en el círculo;Correcto
+N23;Fusionar medio segundo antes de expirar;Duración completa del rango 2 (44 s);44 s;Correcto
+N24;En revisión no hay desgaste;28 s tras 30 s de revisión;28 s;Correcto
+N25;Secuencias aleatorias de guardar, recuperar, fusionar, usar, patear y llegar (50 semillas);0 estados imposibles;0 estados imposibles en 150000 operaciones;Correcto
